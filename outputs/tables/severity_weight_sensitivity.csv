@@ -1,0 +1,4 @@
+weight_scheme,weights,top_k,top_k_overlap_with_primary,top_k_jaccard_with_primary,future_records_primary_match,future_records_high_confidence,future_severe_records_primary_match
+linear_1_2_3_4,1/2/3/4,50,47,0.8867924528301887,359,243,168
+moderate_1_2_4_8,1/2/4/8,50,48,0.9230769230769231,337,252,144
+primary_1_2_5_10,1/2/5/10,50,50,1.0,355,248,168

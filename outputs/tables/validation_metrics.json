@@ -1,0 +1,408 @@
+{
+  "state": "CO",
+  "top_k": 50,
+  "training_years": [
+    2016,
+    2017,
+    2018,
+    2019
+  ],
+  "test_years": [
+    2020,
+    2021
+  ],
+  "candidate_sites_defined_from_training": 4590,
+  "test_records_total": 12421,
+  "test_records_matched_to_training_catalog": 7650,
+  "test_catalog_match_rate_pct": 61.589244022220434,
+  "test_records_high_confidence_match": 3965,
+  "test_high_confidence_match_rate_pct": 31.92174543112471,
+  "high_confidence_share_of_radius_matches_pct": 51.830065359477125,
+  "test_records_unmatched_to_training_catalog": 4771,
+  "test_catalog_matched_records": 7650,
+  "test_catalog_high_confidence_records": 3965,
+  "test_match_reason_counts": {
+    "street_mismatch_within_radius": 3577,
+    "beyond_stretch_radius": 3124,
+    "within_stretch_radius": 2653,
+    "beyond_intersection_radius": 1647,
+    "within_intersection_radius": 1312,
+    "county_mismatch_within_radius": 108
+  },
+  "test_match_quality_counts": {
+    "unmatched": 4771,
+    "road_and_county_consistent": 3965,
+    "street_mismatch": 3577,
+    "county_mismatch": 108
+  },
+  "source_field_available": false,
+  "raw_2019_top50": {
+    "train_crashes_2016_2019": 1689,
+    "test_crashes_2020_2021": 302,
+    "mean_test_crashes_per_site": 6.04,
+    "median_test_crashes_per_site": 4.0,
+    "test_severity_3_4_records": 142,
+    "future_severity_weighted_burden": 1052.0,
+    "pct_sites_with_test_crashes": 72.0,
+    "pct_all_test_records_captured": 2.431366234602689,
+    "pct_matched_catalog_records_captured": 3.947712418300654,
+    "precision_at_k": 0.72,
+    "recall_at_k": 0.01900739176346357,
+    "future_hotspot_definition": "At least one matched 2020-2021 incident at a training-catalog site."
+  },
+  "raw_top50": {
+    "train_crashes_2016_2019": 1911,
+    "test_crashes_2020_2021": 366,
+    "mean_test_crashes_per_site": 7.32,
+    "median_test_crashes_per_site": 6.0,
+    "test_severity_3_4_records": 159,
+    "future_severity_weighted_burden": 1254.0,
+    "pct_sites_with_test_crashes": 84.0,
+    "pct_all_test_records_captured": 2.946622655180742,
+    "pct_matched_catalog_records_captured": 4.784313725490196,
+    "precision_at_k": 0.84,
+    "recall_at_k": 0.022175290390707498,
+    "future_hotspot_definition": "At least one matched 2020-2021 incident at a training-catalog site."
+  },
+  "eb_psi_top50": {
+    "train_crashes_2016_2019": 1910,
+    "test_crashes_2020_2021": 373,
+    "mean_test_crashes_per_site": 7.46,
+    "median_test_crashes_per_site": 6.0,
+    "test_severity_3_4_records": 160,
+    "future_severity_weighted_burden": 1271.0,
+    "pct_sites_with_test_crashes": 86.0,
+    "pct_all_test_records_captured": 3.002978826181467,
+    "pct_matched_catalog_records_captured": 4.875816993464053,
+    "precision_at_k": 0.86,
+    "recall_at_k": 0.02270327349524815,
+    "future_hotspot_definition": "At least one matched 2020-2021 incident at a training-catalog site."
+  },
+  "eb_sev_top50": {
+    "train_crashes_2016_2019": 1839,
+    "test_crashes_2020_2021": 355,
+    "mean_test_crashes_per_site": 7.1,
+    "median_test_crashes_per_site": 6.0,
+    "test_severity_3_4_records": 168,
+    "future_severity_weighted_burden": 1270.0,
+    "pct_sites_with_test_crashes": 74.0,
+    "pct_all_test_records_captured": 2.8580629578938894,
+    "pct_matched_catalog_records_captured": 4.640522875816994,
+    "precision_at_k": 0.74,
+    "recall_at_k": 0.019535374868004225,
+    "future_hotspot_definition": "At least one matched 2020-2021 incident at a training-catalog site."
+  },
+  "high_confidence_sensitivity": {
+    "raw_2019_top50": {
+      "train_crashes_2016_2019": 1689,
+      "test_crashes_2020_2021": 233,
+      "mean_test_crashes_per_site": 4.66,
+      "median_test_crashes_per_site": 2.5,
+      "test_severity_3_4_records": 119,
+      "future_severity_weighted_burden": 840.0,
+      "pct_sites_with_test_crashes": 62.0,
+      "pct_all_test_records_captured": 1.8758554061669752,
+      "pct_matched_catalog_records_captured": 5.876418663303909,
+      "precision_at_k": 0.62,
+      "recall_at_k": 0.024879614767255216,
+      "future_hotspot_definition": "At least one matched 2020-2021 incident at a training-catalog site."
+    },
+    "raw_top50": {
+      "train_crashes_2016_2019": 1911,
+      "test_crashes_2020_2021": 266,
+      "mean_test_crashes_per_site": 5.32,
+      "median_test_crashes_per_site": 3.0,
+      "test_severity_3_4_records": 131,
+      "future_severity_weighted_burden": 956.0,
+      "pct_sites_with_test_crashes": 64.0,
+      "pct_all_test_records_captured": 2.141534498027534,
+      "pct_matched_catalog_records_captured": 6.708701134930643,
+      "precision_at_k": 0.64,
+      "recall_at_k": 0.025682182985553772,
+      "future_hotspot_definition": "At least one matched 2020-2021 incident at a training-catalog site."
+    },
+    "eb_psi_top50": {
+      "train_crashes_2016_2019": 1910,
+      "test_crashes_2020_2021": 267,
+      "mean_test_crashes_per_site": 5.34,
+      "median_test_crashes_per_site": 3.0,
+      "test_severity_3_4_records": 131,
+      "future_severity_weighted_burden": 958.0,
+      "pct_sites_with_test_crashes": 66.0,
+      "pct_all_test_records_captured": 2.149585379599066,
+      "pct_matched_catalog_records_captured": 6.733921815889029,
+      "precision_at_k": 0.66,
+      "recall_at_k": 0.026484751203852328,
+      "future_hotspot_definition": "At least one matched 2020-2021 incident at a training-catalog site."
+    },
+    "eb_sev_top50": {
+      "train_crashes_2016_2019": 1839,
+      "test_crashes_2020_2021": 248,
+      "mean_test_crashes_per_site": 4.96,
+      "median_test_crashes_per_site": 2.5,
+      "test_severity_3_4_records": 118,
+      "future_severity_weighted_burden": 897.0,
+      "pct_sites_with_test_crashes": 62.0,
+      "pct_all_test_records_captured": 1.9966186297399566,
+      "pct_matched_catalog_records_captured": 6.254728877679697,
+      "precision_at_k": 0.62,
+      "recall_at_k": 0.024879614767255216,
+      "future_hotspot_definition": "At least one matched 2020-2021 incident at a training-catalog site."
+    }
+  },
+  "raw_vs_eb_psi_overlap": 49,
+  "raw_vs_eb_severity_overlap": 40,
+  "raw_2019_vs_eb_psi_overlap": 32,
+  "eb_severity_minus_raw_future_crashes": -11,
+  "eb_frequency_minus_raw_future_crashes": 7,
+  "paired_site_bootstrap_95pct_ci": {
+    "eb_frequency_minus_raw_future_records": {
+      "difference": 7.0,
+      "lower_95": 0.0,
+      "upper_95": 21.0,
+      "sites_in_union": 51,
+      "bootstrap_replicates": 4000,
+      "seed": 20261204,
+      "unit": "candidate site"
+    },
+    "eb_severity_minus_raw_future_records": {
+      "difference": -11.0,
+      "lower_95": -98.02499999999999,
+      "upper_95": 84.0,
+      "sites_in_union": 60,
+      "bootstrap_replicates": 4000,
+      "seed": 20261204,
+      "unit": "candidate site"
+    },
+    "eb_severity_minus_raw_weighted_burden": {
+      "difference": 16.0,
+      "lower_95": -378.0,
+      "upper_95": 458.0,
+      "sites_in_union": 60,
+      "bootstrap_replicates": 4000,
+      "seed": 20261204,
+      "unit": "candidate site"
+    }
+  },
+  "severity_weight_sensitivity": [
+    {
+      "weight_scheme": "linear_1_2_3_4",
+      "weights": "1/2/3/4",
+      "top_k": 50,
+      "top_k_overlap_with_primary": 47,
+      "top_k_jaccard_with_primary": 0.8867924528301887,
+      "future_records_primary_match": 359,
+      "future_records_high_confidence": 243,
+      "future_severe_records_primary_match": 168
+    },
+    {
+      "weight_scheme": "moderate_1_2_4_8",
+      "weights": "1/2/4/8",
+      "top_k": 50,
+      "top_k_overlap_with_primary": 48,
+      "top_k_jaccard_with_primary": 0.9230769230769231,
+      "future_records_primary_match": 337,
+      "future_records_high_confidence": 252,
+      "future_severe_records_primary_match": 144
+    },
+    {
+      "weight_scheme": "primary_1_2_5_10",
+      "weights": "1/2/5/10",
+      "top_k": 50,
+      "top_k_overlap_with_primary": 50,
+      "top_k_jaccard_with_primary": 1.0,
+      "future_records_primary_match": 355,
+      "future_records_high_confidence": 248,
+      "future_severe_records_primary_match": 168
+    }
+  ],
+  "yearly_coverage": [
+    {
+      "Year": 2016,
+      "total_records": 1286,
+      "severity_3_4_share_pct": 47.27838258164852,
+      "unique_counties": 54
+    },
+    {
+      "Year": 2017,
+      "total_records": 2147,
+      "severity_3_4_share_pct": 46.390312063344204,
+      "unique_counties": 53
+    },
+    {
+      "Year": 2018,
+      "total_records": 3492,
+      "severity_3_4_share_pct": 61.45475372279496,
+      "unique_counties": 60
+    },
+    {
+      "Year": 2019,
+      "total_records": 5994,
+      "severity_3_4_share_pct": 92.10877544210877,
+      "unique_counties": 61
+    },
+    {
+      "Year": 2020,
+      "total_records": 5531,
+      "severity_3_4_share_pct": 55.17989513650334,
+      "unique_counties": 54
+    },
+    {
+      "Year": 2021,
+      "total_records": 6890,
+      "severity_3_4_share_pct": 9.869375907111756,
+      "unique_counties": 61
+    }
+  ],
+  "yearly_topk_outcomes": {
+    "2020": {
+      "total_records": 5531,
+      "matched_records": 3521,
+      "match_rate_pct": 63.65937443500271,
+      "severity_counts": {
+        "1": 427,
+        "2": 2052,
+        "3": 2479,
+        "4": 573
+      },
+      "severity_3_4_share_pct": 55.17989513650335,
+      "top_k_outcomes": {
+        "raw_top50": {
+          "matched_records": 201,
+          "severity_3_4_records": 154,
+          "weighted_burden": 884
+        },
+        "eb_psi_top50": {
+          "matched_records": 204,
+          "severity_3_4_records": 155,
+          "weighted_burden": 893
+        },
+        "eb_sev_top50": {
+          "matched_records": 193,
+          "severity_3_4_records": 162,
+          "weighted_burden": 898
+        }
+      }
+    },
+    "2021": {
+      "total_records": 6890,
+      "matched_records": 4129,
+      "match_rate_pct": 59.92743105950653,
+      "severity_counts": {
+        "1": 0,
+        "2": 6210,
+        "3": 0,
+        "4": 680
+      },
+      "severity_3_4_share_pct": 9.869375907111756,
+      "top_k_outcomes": {
+        "raw_top50": {
+          "matched_records": 165,
+          "severity_3_4_records": 5,
+          "weighted_burden": 370
+        },
+        "eb_psi_top50": {
+          "matched_records": 169,
+          "severity_3_4_records": 5,
+          "weighted_burden": 378
+        },
+        "eb_sev_top50": {
+          "matched_records": 162,
+          "severity_3_4_records": 6,
+          "weighted_burden": 372
+        }
+      }
+    }
+  },
+  "source_mix_by_year": [],
+  "heldout_model_metrics": {
+    "Poisson": {
+      "n_catalog_sites": 4590,
+      "observed_matched_records": 7650,
+      "predicted_mean_two_year_count": 1.4072984749455306,
+      "observed_mean_two_year_count": 1.6666666666666667,
+      "mean_absolute_error": 1.857952743670702,
+      "root_mean_squared_error": 3.3387441615108098,
+      "mean_poisson_deviance": 3.7086933656645678,
+      "mean_log_score_per_site": -2.4546095262076735,
+      "pearson_residual_dispersion": 6.547487120047067
+    },
+    "NB2": {
+      "n_catalog_sites": 4590,
+      "observed_matched_records": 7650,
+      "predicted_mean_two_year_count": 1.3989759888224298,
+      "observed_mean_two_year_count": 1.6666666666666667,
+      "mean_absolute_error": 1.8577682575585814,
+      "root_mean_squared_error": 3.3431081451875575,
+      "mean_poisson_deviance": 3.717286681196458,
+      "mean_log_score_per_site": -1.786616039452227,
+      "pearson_residual_dispersion": 3.732623583661613
+    }
+  },
+  "spatial_threshold_sensitivity": [
+    {
+      "site_type": "Intersection-tagged candidate",
+      "parameter": "DBSCAN radius (m)",
+      "value": 25.0,
+      "candidate_sites": 1010,
+      "sites_per_1000_training_crashes": 78.17942565214025
+    },
+    {
+      "site_type": "Intersection-tagged candidate",
+      "parameter": "DBSCAN radius (m)",
+      "value": 50.0,
+      "candidate_sites": 948,
+      "sites_per_1000_training_crashes": 73.3802925923059
+    },
+    {
+      "site_type": "Intersection-tagged candidate",
+      "parameter": "DBSCAN radius (m)",
+      "value": 75.0,
+      "candidate_sites": 929,
+      "sites_per_1000_training_crashes": 71.90959052558247
+    },
+    {
+      "site_type": "Road stretch candidate",
+      "parameter": "principal-axis along-track bin length (m)",
+      "value": 250.0,
+      "candidate_sites": 4119,
+      "sites_per_1000_training_crashes": 318.8327269912532
+    },
+    {
+      "site_type": "Road stretch candidate",
+      "parameter": "principal-axis along-track bin length (m)",
+      "value": 500.0,
+      "candidate_sites": 3642,
+      "sites_per_1000_training_crashes": 281.9103645793018
+    },
+    {
+      "site_type": "Road stretch candidate",
+      "parameter": "principal-axis along-track bin length (m)",
+      "value": 1000.0,
+      "candidate_sites": 3119,
+      "sites_per_1000_training_crashes": 241.42735505844107
+    },
+    {
+      "site_type": "Road stretch candidate",
+      "parameter": "principal-axis cross-track band (m)",
+      "value": 125.0,
+      "candidate_sites": 3761,
+      "sites_per_1000_training_crashes": 291.1216038393065
+    },
+    {
+      "site_type": "Road stretch candidate",
+      "parameter": "principal-axis cross-track band (m)",
+      "value": 250.0,
+      "candidate_sites": 3642,
+      "sites_per_1000_training_crashes": 281.9103645793018
+    },
+    {
+      "site_type": "Road stretch candidate",
+      "parameter": "principal-axis cross-track band (m)",
+      "value": 500.0,
+      "candidate_sites": 3574,
+      "sites_per_1000_training_crashes": 276.6467992878706
+    }
+  ],
+  "interpretation_note": "Primary outcomes use the nearest same-type site within the stated distance. Street/county consistency is reported as a high-confidence sensitivity. Unmatched and ambiguous records remain visible. Severity is a traffic-impact label, not an injury outcome."
+}

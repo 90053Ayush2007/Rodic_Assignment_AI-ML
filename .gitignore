@@ -1,0 +1,10 @@
+__pycache__/
+*.py[cod]
+/tmp/
+/.chart-data-*/
+/.presentation-build/
+/presentation/.validated/
+/presentation/*.inspect.ndjson
+/data/raw/
+/data/US_Accidents*.csv
+/data/US_Accidents*.parquet

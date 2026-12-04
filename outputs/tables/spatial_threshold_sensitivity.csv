@@ -1,0 +1,10 @@
+site_type,parameter,value,candidate_sites,sites_per_1000_training_crashes
+Intersection-tagged candidate,DBSCAN radius (m),25.0,1010,78.17942565214025
+Intersection-tagged candidate,DBSCAN radius (m),50.0,948,73.3802925923059
+Intersection-tagged candidate,DBSCAN radius (m),75.0,929,71.90959052558247
+Road stretch candidate,principal-axis along-track bin length (m),250.0,4119,318.8327269912532
+Road stretch candidate,principal-axis along-track bin length (m),500.0,3642,281.9103645793018
+Road stretch candidate,principal-axis along-track bin length (m),1000.0,3119,241.42735505844107
+Road stretch candidate,principal-axis cross-track band (m),125.0,3761,291.1216038393065
+Road stretch candidate,principal-axis cross-track band (m),250.0,3642,281.9103645793018
+Road stretch candidate,principal-axis cross-track band (m),500.0,3574,276.6467992878706
