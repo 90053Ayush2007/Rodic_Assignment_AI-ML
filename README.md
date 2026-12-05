@@ -108,7 +108,7 @@ Final run outputs, paired uncertainty, strict match counts, and weight sensitivi
 | Top-50 map | `outputs/maps/top50_blackspots_map.html` |
 | All candidate sites map | `outputs/maps/all_sites_map.html` |
 | Accident density map | `outputs/maps/accident_density_map.html` |
-| Three one-page site sheets | `output/pdf/top3_site_sheet.pdf` |
+| One-page top-3 site sheet | `output/pdf/top3_site_sheet.pdf` |
 | Interactive dashboard | `app/app.py` |
 | Presentation | `presentation/Case3_Accident_Blackspots_Ayush_Singh.pptx` |
 | Indian highway design proposal | `outputs/indian_highway_design.md` |
@@ -138,7 +138,7 @@ The pipeline filters the requested state and caches it under `data/`. Keep the f
 ```text
 app/app.py                     Streamlit dashboard
 data/us_accidents_CO.parquet   Compact Colorado extract
-output/pdf/                    Three-page site-sheet PDF
+output/pdf/                    One-page top-3 site-sheet PDF
 outputs/charts/                EDA, model, EB, and validation figures
 outputs/maps/                  Folium maps
 outputs/tables/                Rankings, diagnostics, and QA tables
@@ -160,4 +160,4 @@ requirements.txt               Pinned direct dependencies
 - FHWA, [Road Safety Fundamentals, Unit 4](https://highways.fhwa.dot.gov/sites/fhwa.dot.gov/files/2022-08/rspcb_Road_Safety_Fundamentals_Unit4.pdf).
 - FHWA, [Safety Performance Function Development Guide](https://highways.fhwa.dot.gov/safety/data-analysis-tools/rsdp/rsdp-tools/safety-performance-function-development-guide-0).
 
-**Software and AI assistance:** Python, DuckDB, pandas, NumPy, SciPy, statsmodels, scikit-learn, Matplotlib, Folium, ReportLab, Streamlit, and OpenAI Codex desktop were used to build and review the project. The author should verify every assumption, result, license condition, and interpretation before submission.
+**Software and AI assistance:** Python, DuckDB, pandas, NumPy, SciPy, statsmodels, scikit-learn, Matplotlib, Folium, ReportLab, python-pptx, Streamlit, Google Antigravity, and OpenAI Codex desktop were used to build, format, and review the project. The author should verify every assumption, result, license condition, and interpretation before submission.

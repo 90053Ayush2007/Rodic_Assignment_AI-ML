@@ -1,24 +1,18 @@
 # Presentation Validation
 
 **Final file:** `presentation/Case3_Accident_Blackspots_Ayush_Singh.pptx`  
-**SHA-256:** `c208368aa819b23546c4fa9f6e8c192775861683545bde0b613f7755127ab957`  
-**Size:** 95,338 bytes
+**SHA-256:** `9be1c9bd20082d4e612713188a026a0103aa699025bb7a077826a966a067d427`  
+**Size:** 593,090 bytes
 
 ## Checks performed
 
-- Confirmed 14 slides and 14 speaker-note sections.
-- Imported the copied final file with Artifact Tool and rendered all 14 slides to PNG. Visually inspected each slide, including all updated result slides; no clipping or overlap was found.
-- Checked that the deck includes current top-50 results (raw 366, frequency EB 373, severity EB 355), match rate (61.6%), and current catalog/model counts, with no stale baseline metrics. Slide 13 states the Severity 3-4 share shift from 92.1% (2019) to 9.9% (2021) and the absence of class-3 labels in 2021.
-- Finalizer package and layout checks reported zero warnings and zero findings. Four charts have embedded workbooks.
-- The finalizer receipt is saved at `outputs/presentation_finalization_receipt.json`.
-- The presentation was not launched in native PowerPoint. Rendering and review used Artifact Tool.
-
-## Chart data sources
-
-| Slide | Chart content | Generated source |
-|---:|---|---|
-| 3 | Annual crash volume and Severity 3-4 share | `outputs/tables/yearly_coverage.csv` |
-| 6 | Poisson and NB2 AIC | `outputs/tables/spf_diagnostics.json` |
-| 8 | Top-50 future records and Severity 3-4 counts | `outputs/tables/validation_metrics.json` |
-| 10 | Coordinates for severity-weighted top 50 sites | `outputs/tables/eb_ranked_sites.csv` |
-
+- Confirmed **12 slides** (meeting the assignment's 12–15 slide guideline).
+- Preserved the redesigned Slide 1 (introduction slide) with **Ayush Singh** placed directly under **IIIT Kota**, high-contrast dark navy styling, and the **Study Snapshot** summary panel.
+- Embedded 4 high-DPI Matplotlib diagnostic charts (`220 DPI`) generated directly from `outputs/tables/` (`eb_ranked_sites.csv`, `spf_diagnostics.json`, `validation_metrics.json`) matching the multi-panel diagnostic layout:
+  - Slide 5: Mean-vs-Variance overdispersion curve + Poisson vs. NB2 AIC/dispersion bars.
+  - Slide 6: Empirical Bayes shrinkage scatter (`Observed` vs. `EB Expected`) with severity-index colorbar.
+  - Slide 9: Four-method out-of-time 2020–2021 comparison (`Raw 2019`, `Raw 2016–19`, `EB Freq`, `EB Sev-Weighted`) across total matched crashes and Severity 3–4 labels.
+  - Slide 10: Annual record coverage and Severity 3–4 coding shift (`2016–2021`).
+- Formatted Slides 2–12 inside bordered white/tinted cards with left color bars, bold `#0D2238` lead-ins, crisp `#1E293B` Arial text, native top-3 site summary table on Slide 8, and a dark monospace reproduction block on Slide 12.
+- Exported all 12 slides natively via Microsoft PowerPoint (`POWERPNT.EXE`) to PNG and visually inspected every slide; confirmed zero clipping, overlap, or table wrapping.
+- Slide 12 references the verified one-page top-3 site sheet (`output/pdf/top3_site_sheet.pdf`) and two-command quickstart.

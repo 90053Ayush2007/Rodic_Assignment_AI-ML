@@ -13,7 +13,7 @@ from reportlab.lib import colors
 from reportlab.lib.pagesizes import LETTER
 from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
 from reportlab.lib.units import inch
-from reportlab.platypus import SimpleDocTemplate, Paragraph, Spacer, Table, TableStyle, KeepTogether, Image as ReportImage, PageBreak
+from reportlab.platypus import SimpleDocTemplate, Paragraph, Spacer, Table, TableStyle, Image as ReportImage
 
 from .config import MAPS_DIR, OUTPUT_DIR, PDF_DIR, TOP_K_SITES, AUTHOR_NAME, INSTITUTION_NAME, TABLES_DIR
 
@@ -118,43 +118,60 @@ def _recommend_countermeasure(row: pd.Series) -> str:
 
 
 def _top3_locator_image(top3: pd.DataFrame) -> BytesIO:
-    """Create a compact local-coordinate locator without implying road topology."""
+    """Create a compact local-coordinate locator without clipped labels."""
     center_lat = float(top3["lat"].mean())
     center_lng = float(top3["lng"].mean())
     x_km = (top3["lng"].to_numpy(dtype=float) - center_lng) * 111.32 * np.cos(np.deg2rad(center_lat))
     y_km = (top3["lat"].to_numpy(dtype=float) - center_lat) * 111.32
-    fig, ax = plt.subplots(figsize=(4.2, 1.8), dpi=180)
+    fig, ax = plt.subplots(figsize=(4.2, 2.0), dpi=200)
     colors_by_rank = ["#A51C30", "#007F86", "#D95F02"]
-    label_offsets = {1: (10, 12), 2: (10, 8), 3: (-22, -15)}
+    x_span = max(float(x_km.max() - x_km.min()), 10.0)
+    y_span = max(float(y_km.max() - y_km.min()), 10.0)
+    # Place annotations cleanly inward so markers never clip titles or axis edges
+    ranks_xy = [(int(r["rank_eb_sev"]), float(x_km[i]), float(y_km[i])) for i, (_, r) in enumerate(top3.iterrows())]
+    sorted_by_y = sorted(ranks_xy, key=lambda t: t[2], reverse=True)
+    offset_map = {}
+    for pos, (rk, _, _) in enumerate(sorted_by_y):
+        if pos == 0:
+            offset_map[rk] = (14, -4)
+        elif pos == 1:
+            offset_map[rk] = (14, -12)
+        else:
+            offset_map[rk] = (-26, 8)
     for index, (_, row) in enumerate(top3.iterrows()):
-        ax.scatter(x_km[index], y_km[index], s=24, color=colors_by_rank[index], zorder=3)
-        offset = label_offsets[int(row["rank_eb_sev"])]
+        rk = int(row["rank_eb_sev"])
+        ax.scatter(x_km[index], y_km[index], s=32, color=colors_by_rank[index], zorder=3, edgecolors="white", linewidths=0.5)
+        offset = offset_map.get(rk, (10, 6))
         ax.annotate(
-            f"#{int(row['rank_eb_sev'])}", (x_km[index], y_km[index]),
-            xytext=offset, textcoords="offset points", fontsize=7, fontweight="bold",
-            color=colors_by_rank[index], arrowprops={"arrowstyle": "-", "color": colors_by_rank[index], "lw": 0.6},
+            f"#{rk}", (x_km[index], y_km[index]),
+            xytext=offset, textcoords="offset points", fontsize=7.5, fontweight="bold",
+            color=colors_by_rank[index], arrowprops={"arrowstyle": "-", "color": colors_by_rank[index], "lw": 0.7},
         )
-    ax.set_title("Approximate site locator (centroids only)", fontsize=8, loc="left", color="#102A43", pad=4)
-    ax.set_xlabel("East / west from site-group center (km)", fontsize=6, color="#486581")
-    ax.set_ylabel("North / south (km)", fontsize=6, color="#486581")
-    ax.set_xlim(float(x_km.min()) - 12, float(x_km.max()) + 12)
-    ax.set_ylim(float(y_km.min()) - 5, float(y_km.max()) + 7)
-    ax.tick_params(axis="both", labelsize=6, colors="#486581")
-    ax.grid(alpha=0.2, linewidth=0.5)
+    ax.set_title("Approximate site locator (centroids only)", fontsize=8, loc="left", color="#102A43", pad=6)
+    ax.set_xlabel("East / west from site-group center (km)", fontsize=6.5, color="#486581")
+    ax.set_ylabel("North / south (km)", fontsize=6.5, color="#486581")
+    x_mid = 0.5 * float(x_km.min() + x_km.max())
+    y_mid = 0.5 * float(y_km.min() + y_km.max())
+    half_y = max(0.75 * y_span, 18.0)
+    half_x = max(2.1 * half_y, 0.75 * x_span)
+    ax.set_xlim(x_mid - half_x, x_mid + half_x)
+    ax.set_ylim(y_mid - half_y, y_mid + half_y)
+    ax.tick_params(axis="both", labelsize=6.5, colors="#486581")
+    ax.grid(alpha=0.22, linewidth=0.5)
     ax.set_aspect("equal", adjustable="box")
     for spine in ax.spines.values():
         spine.set_color("#BCCCDC")
         spine.set_linewidth(0.6)
     fig.tight_layout(pad=0.6)
     image_buffer = BytesIO()
-    fig.savefig(image_buffer, format="png", dpi=180, bbox_inches="tight", facecolor="white")
+    fig.savefig(image_buffer, format="png", dpi=200, bbox_inches="tight", facecolor="white")
     plt.close(fig)
     image_buffer.seek(0)
     return image_buffer
 
 
 def generate_top3_site_sheet_pdf(sites_eb: pd.DataFrame, state: str) -> str:
-    """Create one evidence-led page for each of the top three sites."""
+    """Create a strictly one-page site sheet covering the top three sites."""
     PDF_DIR.mkdir(parents=True, exist_ok=True)
     path = PDF_DIR / "top3_site_sheet.pdf"
     top3 = sites_eb.nsmallest(3, "rank_eb_sev").copy()
@@ -162,116 +179,161 @@ def generate_top3_site_sheet_pdf(sites_eb: pd.DataFrame, state: str) -> str:
         raise ValueError("The site sheet requires at least three candidate sites")
 
     styles = getSampleStyleSheet()
-    title = ParagraphStyle("SiteTitle", parent=styles["Title"], fontName="Helvetica-Bold", fontSize=18, leading=21, textColor=colors.HexColor("#102A43"), alignment=0, spaceAfter=5)
-    subtitle = ParagraphStyle("SiteSubtitle", parent=styles["Normal"], fontSize=9, leading=12, textColor=colors.HexColor("#486581"), spaceAfter=9)
-    section = ParagraphStyle("SiteSection", parent=styles["Heading2"], fontName="Helvetica-Bold", fontSize=11, leading=13, textColor=colors.HexColor("#102A43"), spaceBefore=7, spaceAfter=4)
-    body = ParagraphStyle("SiteBody", parent=styles["BodyText"], fontSize=9, leading=12, textColor=colors.HexColor("#243B53"), spaceAfter=4)
-    small = ParagraphStyle("SiteSmall", parent=body, fontSize=8, leading=10)
-    doc = SimpleDocTemplate(str(path), pagesize=LETTER, leftMargin=.52*inch, rightMargin=.52*inch, topMargin=.48*inch, bottomMargin=.45*inch)
-    story = []
+    title = ParagraphStyle(
+        "SiteTitle", parent=styles["Title"], fontName="Helvetica-Bold",
+        fontSize=15, leading=17.5, textColor=colors.HexColor("#102A43"), alignment=0, spaceAfter=2,
+    )
+    subtitle = ParagraphStyle(
+        "SiteSubtitle", parent=styles["Normal"], fontSize=7.6, leading=10.5,
+        textColor=colors.HexColor("#486581"), spaceAfter=7,
+    )
+    section = ParagraphStyle(
+        "SiteSection", parent=styles["Heading2"], fontName="Helvetica-Bold",
+        fontSize=10, leading=12, textColor=colors.HexColor("#102A43"), spaceBefore=7, spaceAfter=4,
+    )
+    tbl_hdr = ParagraphStyle("TblHdr", parent=styles["Normal"], fontName="Helvetica-Bold", fontSize=7.2, leading=9, textColor=colors.white, alignment=1)
+    tbl_cell = ParagraphStyle("TblCell", parent=styles["Normal"], fontSize=7.2, leading=9, textColor=colors.HexColor("#1F2933"), alignment=1)
+    tbl_left = ParagraphStyle("TblLeft", parent=tbl_cell, alignment=0)
+    card_hdr = ParagraphStyle("CardHdr", parent=styles["Normal"], fontName="Helvetica-Bold", fontSize=8.0, leading=10.5, textColor=colors.HexColor("#102A43"))
+    card_body = ParagraphStyle("CardBody", parent=styles["Normal"], fontSize=7.7, leading=10.2, textColor=colors.HexColor("#243B53"))
+    small = ParagraphStyle("SiteSmall", parent=styles["Normal"], fontSize=7.5, leading=10.0, textColor=colors.HexColor("#334E68"))
 
-    def metric_table(rows, widths=None):
-        table = Table(rows, colWidths=widths or [1.55*inch, 2.0*inch, 1.55*inch, 2.0*inch])
-        table.setStyle(TableStyle([
-            ("BACKGROUND", (0, 0), (0, -1), colors.HexColor("#EAF1F6")),
-            ("BACKGROUND", (2, 0), (2, -1), colors.HexColor("#EAF1F6")),
-            ("TEXTCOLOR", (0, 0), (0, -1), colors.HexColor("#102A43")),
-            ("TEXTCOLOR", (2, 0), (2, -1), colors.HexColor("#102A43")),
-            ("FONTNAME", (0, 0), (0, -1), "Helvetica-Bold"),
-            ("FONTNAME", (2, 0), (2, -1), "Helvetica-Bold"),
-            ("FONTSIZE", (0, 0), (-1, -1), 8.5),
-            ("GRID", (0, 0), (-1, -1), .45, colors.HexColor("#BCCCDC")),
-            ("VALIGN", (0, 0), (-1, -1), "MIDDLE"),
-            ("TOPPADDING", (0, 0), (-1, -1), 6), ("BOTTOMPADDING", (0, 0), (-1, -1), 6),
-            ("LEFTPADDING", (0, 0), (-1, -1), 6), ("RIGHTPADDING", (0, 0), (-1, -1), 6),
-        ]))
-        return table
+    doc = SimpleDocTemplate(
+        str(path), pagesize=LETTER,
+        leftMargin=0.40 * inch, rightMargin=0.40 * inch,
+        topMargin=0.35 * inch, bottomMargin=0.32 * inch,
+    )
 
-    for page_index, (_, row) in enumerate(top3.iterrows()):
+    # 1. Summary comparison table across all 3 sites
+    summary_rows = [[
+        Paragraph("Rank", tbl_hdr),
+        Paragraph("Site ID &amp; Type", tbl_hdr),
+        Paragraph("Location &amp; Coordinates", tbl_hdr),
+        Paragraph("Class", tbl_hdr),
+        Paragraph("Obs<br/>(16–19)", tbl_hdr),
+        Paragraph("NB2<br/>Exp", tbl_hdr),
+        Paragraph("EB Mean<br/>(95% CI)", tbl_hdr),
+        Paragraph("Freq PSI /<br/>Sev Score", tbl_hdr),
+        Paragraph("Holdout<br/>(Strict)", tbl_hdr),
+        Paragraph("Max Radius<br/>(Extent)", tbl_hdr),
+    ]]
+    for _, row in top3.iterrows():
+        rank = int(row["rank_eb_sev"])
+        radius_value = pd.to_numeric(pd.Series([row.get("max_site_radius_m")]), errors="coerce").iloc[0]
+        radius_text = f"{radius_value:.0f} m" if np.isfinite(radius_value) else "N/A"
+        extent_value = row.get("spatial_extent_flag", False)
+        extent_flag = False if pd.isna(extent_value) else bool(extent_value)
+        extent_label = "REVIEW" if extent_flag else "Within limit"
+        high_conf = int(row.get("obs_2020_2021_high_confidence", 0))
+        summary_rows.append([
+            Paragraph(f"<b>#{rank}</b><br/>(Raw #{int(row['rank_raw'])})", tbl_cell),
+            Paragraph(f"<b>{escape(str(row['site_id']))}</b><br/>{escape(str(row['site_type']))}", tbl_left),
+            Paragraph(
+                f"<b>{escape(str(row['street']))}</b> ({escape(str(row['city']))} / {escape(str(row['county']))})<br/>"
+                f"{row['lat']:.5f}, {row['lng']:.5f}", tbl_left,
+            ),
+            Paragraph(escape(str(row.get("road_class", "N/A"))), tbl_cell),
+            Paragraph(f"{int(row['obs_2016_2019']):,}", tbl_cell),
+            Paragraph(f"{row['expected_4yr_nb']:.2f}", tbl_cell),
+            Paragraph(f"<b>{row['eb_expected_4yr']:.2f}</b><br/>({row['eb_ci95_low_4yr']:.1f}–{row['eb_ci95_high_4yr']:.1f})", tbl_cell),
+            Paragraph(f"{row['psi_excess_4yr']:.1f} / <b>{row['psi_sev_weighted']:.1f}</b>", tbl_cell),
+            Paragraph(f"{int(row['obs_2020_2021']):,} ({high_conf:,})", tbl_cell),
+            Paragraph(f"{radius_text}<br/><b>{extent_label}</b>", tbl_cell),
+        ])
+
+    summary_table = Table(
+        summary_rows,
+        colWidths=[0.50*inch, 0.90*inch, 1.82*inch, 0.62*inch, 0.50*inch, 0.48*inch, 0.88*inch, 0.72*inch, 0.58*inch, 0.70*inch],
+        hAlign="LEFT",
+    )
+    summary_table.setStyle(TableStyle([
+        ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#102A43")),
+        ("ROWBACKGROUNDS", (0, 1), (-1, -1), [colors.white, colors.HexColor("#F4F7FA")]),
+        ("GRID", (0, 0), (-1, -1), 0.45, colors.HexColor("#BCCCDC")),
+        ("VALIGN", (0, 0), (-1, -1), "MIDDLE"),
+        ("TOPPADDING", (0, 0), (-1, -1), 4),
+        ("BOTTOMPADDING", (0, 0), (-1, -1), 4),
+        ("LEFTPADDING", (0, 0), (-1, -1), 3.5),
+        ("RIGHTPADDING", (0, 0), (-1, -1), 3.5),
+    ]))
+
+    story = [
+        Paragraph(f"{escape(state.upper())} | One-Page Top-3 Accident Blackspot Site Screening Sheet", title),
+        Paragraph(
+            f"2016–2019 NB2 SPF + Empirical Bayes | Heuristic weights 1/2/5/10 | "
+            f"2020–2021 holdout | Prepared by {escape(AUTHOR_NAME)}, {escape(INSTITUTION_NAME)}",
+            subtitle,
+        ),
+        summary_table,
+        Paragraph("Site-by-site evidence, recorded context & candidate field review", section),
+    ]
+
+    accent_hex = ["#A51C30", "#007F86", "#D95F02"]
+    for idx, (_, row) in enumerate(top3.iterrows()):
         rank = int(row["rank_eb_sev"])
         street, city, county = (escape(str(row[c])) for c in ("street", "city", "county"))
         first = pd.to_datetime(row.get("first_accident_date"), errors="coerce")
         last = pd.to_datetime(row.get("last_accident_date"), errors="coerce")
         date_text = "Unavailable" if pd.isna(first) or pd.isna(last) else f"{first:%Y-%m-%d} to {last:%Y-%m-%d}"
-        raw_rank = int(row["rank_raw"])
-        eb_frequency_rank = int(row["rank_eb_psi"])
-        future_count = int(row["obs_2020_2021"])
-        high_conf_count = int(row.get("obs_2020_2021_high_confidence", 0))
+        sev_train = " / ".join(f"{int(row[f'sev{s}_train'])}" for s in (1, 2, 3, 4))
+        sev_test = " / ".join(f"{int(row.get(f'sev{s}_test', 0))}" for s in (1, 2, 3, 4))
         radius_value = pd.to_numeric(pd.Series([row.get("max_site_radius_m")]), errors="coerce").iloc[0]
         radius_text = f"{radius_value:.0f} m" if np.isfinite(radius_value) else "Unavailable"
         extent_value = row.get("spatial_extent_flag", False)
         extent_flag = False if pd.isna(extent_value) else bool(extent_value)
-        extent_text = "REVIEW" if extent_flag else "Within limit"
-        sev_train = [int(row[f"sev{s}_train"]) for s in (1, 2, 3, 4)]
-        sev_test = [int(row.get(f"sev{s}_test", 0)) for s in (1, 2, 3, 4)]
-        road_class = escape(str(row.get("road_class", "Not classified")))
-        why = (
-            f"The site ranks #{rank} by the primary severity-weighted excess score. "
-            f"Its four-year EB mean is {row['eb_expected_4yr']:.1f} against a peer-model expectation of {row['expected_4yr_nb']:.1f}; "
-            f"the frequency excess is {row['psi_excess_4yr']:.1f}. The raw count rank is #{raw_rank} and the EB frequency-excess rank is #{eb_frequency_rank}."
+        extent_text = "REVIEW (>250 m)" if extent_flag else "Within limit"
+        high_conf_count = int(row.get("obs_2020_2021_high_confidence", 0))
+        future_count = int(row["obs_2020_2021"])
+
+        header_line = Paragraph(
+            f"Priority #{rank}: {escape(str(row['site_id']))} — {street} ({city}, {county}) | "
+            f"Raw #{int(row['rank_raw'])}, EB Freq #{int(row['rank_eb_psi'])} | "
+            f"w={row['eb_weight']:.3f}, SE={row['eb_std_error_4yr']:.2f}, Radius={radius_text} ({extent_text})",
+            card_hdr,
         )
-        story.extend([
-            Paragraph(f"{escape(state.upper())} | Accident site screening sheet", title),
-            Paragraph(f"RANK #{rank}  |  SITE {escape(str(row['site_id']))}  |  {escape(str(row['site_type']))}", subtitle),
-            metric_table([
-                ["Street", Paragraph(street, body), "City / county", Paragraph(f"{city} / {county}", body)],
-                ["Coordinates", f"{row['lat']:.5f}, {row['lng']:.5f}", "Road class", road_class],
-                ["First / last record", date_text, "Catalog source", "2016-2019 training records"],
-            ]),
-            Paragraph("Count model and Empirical Bayes", section),
-            metric_table([
-                ["Observed count", f"{int(row['obs_2016_2019']):,} / 4 years", "NB2 expected", f"{row['expected_4yr_nb']:.2f} / 4 years"],
-                ["EB posterior mean", f"{row['eb_expected_4yr']:.2f} / 4 years", "EB 95% interval", f"{row['eb_ci95_low_4yr']:.2f} to {row['eb_ci95_high_4yr']:.2f}"],
-                ["EB conditional SE", f"{row['eb_std_error_4yr']:.2f}", "Frequency PSI", f"{row['psi_excess_4yr']:.2f}"],
-                ["Severity score", f"{row['psi_sev_weighted']:.1f} (weights 1/2/5/10)", "EB prior weight", f"{row['eb_weight']:.3f}"],
-                ["Max training-point radius", radius_text, "Centroid extent review", extent_text],
-            ]),
-            Paragraph("Severity and future-period evidence", section),
-            metric_table([
-                ["Training severity 1/2/3/4", " / ".join(f"{v:,}" for v in sev_train), "Future severity 1/2/3/4", " / ".join(f"{v:,}" for v in sev_test)],
-                ["Holdout matches", f"{future_count:,}", "Label-consistent subset", f"{high_conf_count:,}"],
-                ["Future labels 3-4", f"{int(row['sev3_4_test']):,}", "Raw count rank", f"#{raw_rank}"],
-            ]),
-            Paragraph("Why this site is flagged", section),
-            Paragraph(escape(why), body),
-            Paragraph("Recorded road context", section),
-            Paragraph(
-                "Mapped feature shares within the training records: "
-                f"signal {float(row.get('has_signal', 0)):.2f}, junction {float(row.get('has_junction', 0)):.2f}, "
-                f"crossing {float(row.get('has_crossing', 0)):.2f}, stop {float(row.get('has_stop', 0)):.2f}, "
-                f"roundabout {float(row.get('has_roundabout', 0)):.2f}, railway {float(row.get('has_railway', 0)):.2f}. "
-                "These are proportions of crash records carrying a feature tag, not verified inventory values.", body,
-            ),
-            Paragraph("Candidate field review", section),
-            Paragraph(
-                f"{escape(_recommend_countermeasure(row))} Confirm the route, direction, conflict pattern, AADT, injury records, and current geometry before selecting a treatment. Feature tags and crash counts do not establish a causal problem at the site.",
-                body,
-            ),
-        ])
-        locator = ReportImage(_top3_locator_image(top3), width=3.35*inch, height=1.45*inch)
-        context = Paragraph(
-            "Locator shows the three candidate centroids only. It does not show road alignment or carriageway direction. "
-            "The EB interval conditions on fitted SPF means and alpha; coefficient and alpha uncertainty are not included.", small,
+        details_line = Paragraph(
+            f"<b>Window &amp; Severity (1/2/3/4):</b> {date_text}  |  Train: {sev_train}  |  "
+            f"Holdout: {sev_test} (Matches: {future_count:,}, Strict: {high_conf_count:,}, Sev 3–4: {int(row['sev3_4_test']):,})<br/>"
+            f"<b>Recorded Tag Shares (not verified inventory):</b> signal {float(row.get('has_signal', 0)):.2f}, "
+            f"junction {float(row.get('has_junction', 0)):.2f}, crossing {float(row.get('has_crossing', 0)):.2f}, "
+            f"stop {float(row.get('has_stop', 0)):.2f}, roundabout {float(row.get('has_roundabout', 0)):.2f}, railway {float(row.get('has_railway', 0)):.2f}<br/>"
+            f"<b>Candidate Field Review:</b> {escape(_recommend_countermeasure(row))} "
+            "Confirm route, direction, conflict pattern, AADT, injury records, and current geometry before design.",
+            card_body,
         )
-        locator_table = Table([[locator, context]], colWidths=[3.55*inch, 3.5*inch], hAlign="LEFT")
-        locator_table.setStyle(TableStyle([
-            ("BOX", (0, 0), (-1, -1), .5, colors.HexColor("#BCCCDC")),
-            ("BACKGROUND", (0, 0), (-1, -1), colors.HexColor("#F7FAFC")),
-            ("VALIGN", (0, 0), (-1, -1), "MIDDLE"),
-            ("LEFTPADDING", (0, 0), (-1, -1), 7), ("RIGHTPADDING", (0, 0), (-1, -1), 7),
-            ("TOPPADDING", (0, 0), (-1, -1), 6), ("BOTTOMPADDING", (0, 0), (-1, -1), 6),
+        card = Table([[header_line], [details_line]], colWidths=[7.70 * inch], hAlign="LEFT")
+        card.setStyle(TableStyle([
+            ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#EAF1F6")),
+            ("BACKGROUND", (0, 1), (-1, 1), colors.white),
+            ("BOX", (0, 0), (-1, -1), 0.5, colors.HexColor("#BCCCDC")),
+            ("LINEBEFORE", (0, 0), (0, -1), 3.0, colors.HexColor(accent_hex[idx])),
+            ("TOPPADDING", (0, 0), (-1, -1), 5),
+            ("BOTTOMPADDING", (0, 0), (-1, -1), 5),
+            ("LEFTPADDING", (0, 0), (-1, -1), 6),
+            ("RIGHTPADDING", (0, 0), (-1, -1), 5),
         ]))
-        story.extend([
-            Spacer(1, 4), locator_table, Spacer(1, 7),
-            Paragraph(
-                "Screening caveat: the local dataset has no traffic volume or complete zero-crash road inventory. "
-                "Severity is a traffic-impact label, not an injury measure. Future-period records are matched to training sites; "
-                f"{future_count - high_conf_count:,} of this site's matches do not pass the strict street/county consistency check. "
-                f"Prepared by {escape(AUTHOR_NAME)}, {escape(INSTITUTION_NAME)}. Source: US Accidents (2016-2023), Sobhan Moosavi.", small,
-            ),
-        ])
-        if page_index < len(top3) - 1:
-            story.append(PageBreak())
+        story.extend([card, Spacer(1, 6)])
+
+    locator = ReportImage(_top3_locator_image(top3), width=3.30 * inch, height=1.55 * inch)
+    context = Paragraph(
+        "<b>Field-review sequence:</b> (1) Confirm route, carriageway direction, and segment limits (note centroid-extent flags &gt;250 m); "
+        "(2) Verify AADT, police injury records, and crash diagrams; (3) Select countermeasures after physical audit.<br/><br/>"
+        "<b>Screening caveats:</b> Locator shows approximate centroids only, not road alignment. The dataset lacks AADT and zero-crash road inventory. "
+        "Severity is a traffic-impact label (weights 1/2/5/10 are a heuristic, not injury costs). EB 95% intervals condition on fitted SPF means and alpha. "
+        f"Source: US Accidents (2016–2023), Sobhan Moosavi. Prepared by {escape(AUTHOR_NAME)}, {escape(INSTITUTION_NAME)}.",
+        small,
+    )
+    locator_table = Table([[locator, context]], colWidths=[3.30 * inch, 4.40 * inch], hAlign="LEFT")
+    locator_table.setStyle(TableStyle([
+        ("BOX", (0, 0), (-1, -1), 0.5, colors.HexColor("#BCCCDC")),
+        ("BACKGROUND", (0, 0), (-1, -1), colors.HexColor("#F7FAFC")),
+        ("VALIGN", (0, 0), (-1, -1), "MIDDLE"),
+        ("LEFTPADDING", (0, 0), (-1, -1), 6),
+        ("RIGHTPADDING", (0, 0), (-1, -1), 6),
+        ("TOPPADDING", (0, 0), (-1, -1), 5),
+        ("BOTTOMPADDING", (0, 0), (-1, -1), 5),
+    ]))
+    story.append(locator_table)
 
     doc.build(story)
     top3.to_csv(TABLES_DIR / "top3_site_findings.csv", index=False)
@@ -536,7 +598,7 @@ Top-50 outcomes split by holdout year are descriptive slices, not independent re
 |---:|---|---|---:|---:|---:|---:|---:|---:|
 {"\n".join(top_rows)}
 
-One-page-per-site sheets are in `output/pdf/top3_site_sheet.pdf`. These are field-review prompts; recorded feature tags do not establish a cause or prove that a suggested treatment fits the site.
+One-page top-3 site sheet is in `output/pdf/top3_site_sheet.pdf`. These are field-review prompts; recorded feature tags do not establish a cause or prove that a suggested treatment fits the site.
 
 ## Indian State Highway extension
 

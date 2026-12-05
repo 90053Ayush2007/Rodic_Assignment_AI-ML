@@ -136,7 +136,7 @@ The local extract has no usable `Source` field, so provider shifts cannot be att
 | #2 | SEG_00318 | E 104th Ave, Denver | 77 | 3.0 | 46.7 [37.0, 57.6] | 276.5 | 2 | 0 (0) |
 | #3 | SEG_01070 | I-25 S, Denver | 60 | 6.9 | 47.8 [36.7, 60.4] | 243.4 | 5 | 0 (0) |
 
-One-page-per-site sheets are in `output/pdf/top3_site_sheet.pdf`. These are field-review prompts; recorded feature tags do not establish a cause or prove that a suggested treatment fits the site.
+One-page top-3 site sheet is in `output/pdf/top3_site_sheet.pdf`. These are field-review prompts; recorded feature tags do not establish a cause or prove that a suggested treatment fits the site.
 
 ## Indian State Highway extension
 

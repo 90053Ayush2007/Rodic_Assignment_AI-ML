@@ -229,15 +229,15 @@ elif page == "Future validation":
 else:
     st.title("Engineering reports")
     st.markdown(
-        "The site sheets are screening prompts for field verification. They include training counts, NB2 expectations, "
-        "EB estimates and conditional intervals, severity labels, raw-rank comparison, matched holdout records, and inspection questions."
+        "The one-page top-3 site sheet is a screening prompt for field verification. It includes training counts, NB2 expectations, "
+        "EB estimates and conditional intervals, severity labels, raw-rank comparison, matched holdout records, extent flags, and inspection questions."
     )
     pdf_path = PDFS / "top3_site_sheet.pdf"
     if pdf_path.exists():
         st.download_button(
-            "Download the three site sheets (PDF)",
+            "Download the one-page top-3 site sheet (PDF)",
             data=pdf_path.read_bytes(),
-            file_name="top3_site_sheets.pdf",
+            file_name="top3_site_sheet.pdf",
             mime="application/pdf",
         )
     top3 = ranked.nsmallest(3, "rank_eb_sev")

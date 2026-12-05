@@ -299,6 +299,9 @@ class ValidationAndDeliverableTests(unittest.TestCase):
                 pdf_path = Path(deliverables.generate_top3_site_sheet_pdf(sites, "CO"))
             self.assertTrue(pdf_path.is_file())
             self.assertGreater(pdf_path.stat().st_size, 0)
+            import re
+            page_count = len(re.findall(rb"/Type\s*/Page\b", pdf_path.read_bytes()))
+            self.assertEqual(page_count, 1)
             exported = pd.read_csv(tables / "top3_site_findings.csv")
             self.assertEqual(exported["max_site_radius_m"].tolist(), [310.0, 100.0, 410.0])
             self.assertEqual(exported["spatial_extent_flag"].tolist(), [True, False, True])
